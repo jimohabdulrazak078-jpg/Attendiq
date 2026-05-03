@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AttendIQ - Smart Attendance System</title>
+    <style>
+        /* ========== CSS RESET & VARIABLES ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #60a5fa;
+            --secondary: #8b5cf6;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-bg: #0a0f2a;
+            --darker-bg: #0a1128;
+            --card-bg: rgba(18, 25, 62, 0.95);
+            --sidebar-bg: rgba(10, 15, 42, 0.98);
+            --border: rgba(59, 130, 246, 0.2);
+            --text: #e0e7ff;
+            --text-muted: #94a3b8;
+            --text-dark: #1e293b;
+            --radius: 16px;
+            --radius-sm: 12px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.4);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(12px);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 24px 20px;
+            border-right: 1px solid var(--border);
+            transition: var(--transition);
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-icon {
+            font-size: 36px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-badge {
+            font-size: 10px;
+            background: rgba(59, 130, 246, 0.2);
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            margin: 6px 0;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-muted);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), transparent);
+            transition: width 0.3s;
+            z-index: -1;
+        }
+
+        .nav-item:hover::before {
+            width: 100%;
+        }
+
+        .nav-item:hover {
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            width: 28px;
+        }
+
+        .logout-btn {
+            margin-top: 30px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 200;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: 280px;
+            padding: 24px 32px;
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--card-bg);
+            padding: 8px 20px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-info:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            transition: var(--transition);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::after {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .stat-icon {
+            font-size: 32px;
+        }
+
+        .stat-value {
+            font-size: 48px;
+            font-weight: 800;
+            margin: 15px 0;
+            background: linear-gradient(135deg, #fff, var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 200px;
+            height: 200px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #16a34a);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary-light);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Items Grid */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        .item-card {
+            background: rgba(18, 25, 62, 0.6);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            transition: var(--transition);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            position: relative;
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .item-details {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .face-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .face-enrolled {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .face-not-enrolled {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Camera Styles */
+        .camera-container {
+            position: relative;
+            background: #000;
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .camera-container video, .camera-container canvas {
+            width: 100%;
+            border-radius: var(--radius);
+        }
+
+        #liveVideo, #overlayCanvas {
+            width: 100%;
+            border-radius: var(--radius);
+        }
+
+        #overlayCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 24px;
+            padding: 32px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .modal input, .modal select {
+            width: 100%;
+            padding: 12px 16px;
+            margin: 10px 0;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .modal input:focus, .modal select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        /* Enrollment Camera */
+        .enroll-camera {
+            background: #000;
+            border-radius: 16px;
+            margin: 15px 0;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .enroll-camera video {
+            width: 100%;
+            max-height: 300px;
+            border-radius: 16px;
+        }
+
+        .sample-count {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 14px;
+            color: var(--primary-light);
+        }
+
+        .preview-samples {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .sample-preview {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            animation: bounceIn 0.3s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        tr {
+            transition: var(--transition);
+        }
+
+        tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--success);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 50px;
+            z-index: 1100;
+            animation: slideInRight 0.3s ease;
+            display: none;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Slider */
+        .slider-container {
+            margin: 15px 0;
+        }
+
+        .slider-container label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border);
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Recognition Log */
+        .recognition-log {
+            margin-top: 20px;
+            max-height: 250px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+        }
+
+        .log-entry {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ========== MEDIA QUERIES - FULLY RESPONSIVE ========== */
+        
+        /* Tablet Landscape (1024px - 1366px) */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+                padding: 20px 24px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 16px;
+            }
+            .stat-value {
+                font-size: 36px;
+            }
+        }
+
+        /* Tablet Portrait (768px - 1023px) */
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+                z-index: 150;
+            }
+            
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 70px 16px 20px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .page-title {
+                font-size: 24px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .camera-controls {
+                flex-direction: column;
+            }
+            
+            .camera-controls select,
+            .camera-controls button {
+                width: 100%;
+            }
+            
+            th, td {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+            
+            .modal {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            .toast {
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                text-align: center;
+            }
+        }
+
+        /* Mobile (480px - 767px) */
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 60px 12px 16px;
+            }
+            
+            .page-title {
+                font-size: 20px;
+            }
+            
+            .user-info {
+                padding: 6px 12px;
+            }
+            
+            .user-avatar {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+            }
+            
+            .stat-card {
+                padding: 16px;
+            }
+            
+            .stat-value {
+                font-size: 32px;
+            }
+            
+            .stat-icon {
+                font-size: 24px;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+            
+            .card-title {
+                font-size: 16px;
+            }
+            
+            .btn {
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+            
+            .item-card {
+                padding: 16px;
+            }
+            
+            .item-name {
+                font-size: 16px;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+            
+            .modal h3 {
+                font-size: 20px;
+            }
+            
+            .modal input, .modal select {
+                padding: 10px 12px;
+            }
+        }
+
+        /* Small Mobile (320px - 479px) */
+        @media (max-width: 320px) {
+            .main-content {
+                padding: 55px 8px 12px;
+            }
+            
+            .page-title {
+                font-size: 18px;
+            }
+            
+            .stat-value {
+                font-size: 28px;
+            }
+            
+            .btn {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+            
+            .item-actions {
+                flex-direction: column;
+            }
+            
+            .item-actions .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            th, td {
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: light) {
+            :root {
+                --dark-bg: #f0f4f8;
+                --darker-bg: #e2e8f0;
+                --card-bg: rgba(255, 255, 255, 0.95);
+                --sidebar-bg: rgba(255, 255, 255, 0.98);
+                --text: #1e293b;
+                --text-muted: #64748b;
+                --border: rgba(59, 130, 246, 0.3);
+            }
+            
+            body {
+                background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            }
+        }
+
+        /* Reduced motion preference */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+    <!-- face-api.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+<body>
+    <!-- Mobile Menu Button -->
+    <div class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+        ☰
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="logo">
+            <div class="logo-icon">📷</div>
+            <div>
+                <div class="logo-text">AttendIQ</div>
+                <div style="font-size: 10px; color: var(--text-muted);">Smart Attendance</div>
+            </div>
+            <span class="logo-badge">v2.0</span>
+        </div>
+        <div class="nav-item active" onclick="loadPage('dashboard')">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="loadPage('students')">
+            <span class="nav-icon">👥</span>
+            <span>Students</span>
+        </div>
+        <div class="nav-item" onclick="loadPage('courses')">
+            <span class="nav-icon">📚</span>
+            <span>Courses</span>
+        </div>
+        <div class="nav-item" onclick="loadPage('attendance')">
+            <span class="nav-icon">📋</span>
+            <span>Attendance</span>
+        </div>
+        <div class="nav-item" onclick="loadPage('live')">
+            <span class="nav-icon">🎥</span>
+            <span>Live Recognition</span>
+        </div>
+        <div class="nav-item" onclick="loadPage('reports')">
+            <span class="nav-icon">📈</span>
+            <span>Reports</span>
+        </div>
+        <div class="nav-item" onclick="loadPage('settings')">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+        </div>
+        <div class="nav-item logout-btn" onclick="logout()">
+            <span class="nav-icon">🚪</span>
+            <span>Sign Out</span>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent" onclick="closeMobileMenuOnClick(event)">
+        <div class="header">
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <div class="user-info" id="userInfo">
+                <div class="user-avatar" id="userAvatar">A</div>
+                <span id="userName">Admin</span>
+            </div>
+        </div>
+        <div id="content">
+            <div class="loading"><div class="spinner"></div>Loading dashboard...</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">✅ Success!</div>
+
+    <script>
+        // ========== GLOBAL VARIABLES ==========
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/';
+
+        let students = [];
+        let courses = [];
+        let currentUser = null;
+        let faceMatcher = null;
+        let videoStream = null;
+        let recognitionActive = false;
+        let enrollStream = null;
+        let samples = [];
+        let currentEnrollStudent = null;
+        let modelsLoaded = false;
+
+        // ========== MOBILE MENU FUNCTIONS ==========
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        function closeMobileMenuOnClick(event) {
+            if (window.innerWidth <= 768) {
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.contains(event.target) && !event.target.closest('.mobile-menu-btn')) {
+                    sidebar.classList.remove('mobile-open');
+                }
+            }
+        }
+
+        // ========== API HELPER ==========
+        async function apiCall(endpoint, options = {}) {
+            const res = await fetch(endpoint, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    ...options.headers
+                }
+            });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.message);
+            return data;
+        }
+
+        // ========== TOAST NOTIFICATION ==========
+        function showToast(message, isError = false, duration = 3000) {
+            const toast = document.getElementById('toast');
+            toast.style.background = isError ? '#ef4444' : '#22c55e';
+            toast.innerHTML = isError ? `❌ ${message}` : `✅ ${message}`;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, duration);
+        }
+
+        // ========== LOAD USER ==========
+        async function loadUser() {
+            try {
+                const res = await fetch('/api/auth/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    document.getElementById('userName').innerText = currentUser.name;
+                    document.getElementById('userAvatar').innerText = currentUser.name.charAt(0).toUpperCase();
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        // ========== LOAD DATA ==========
+        async function loadStudents() {
+            try {
+                const data = await apiCall('/api/students');
+                students = data.data;
+                return students;
+            } catch(e) { return []; }
+        }
+
+        async function loadCourses() {
+            try {
+                const data = await apiCall('/api/courses');
+                courses = data.data;
+                return courses;
+            } catch(e) { return []; }
+        }
+
+        // ========== FACE RECOGNITION MODELS ==========
+        async function loadFaceModels() {
+            if (modelsLoaded) return true;
+            showToast('Loading face recognition models...', false, 2000);
+            try {
+                const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+                await Promise.all([
+                    faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+                ]);
+                modelsLoaded = true;
+                showToast('Face models ready!');
+                return true;
+            } catch(e) {
+                showToast('Could not load face models. Check internet.', true);
+                return false;
+            }
+        }
+
+        // ========== DASHBOARD ==========
+        async function loadDashboard() {
+            document.getElementById('pageTitle').innerText = 'Dashboard';
+            await loadStudents();
+            await loadCourses();
+            
+            const enrolledCount = students.filter(s => s.isEnrolled === true).length;
+            
+            document.getElementById('content').innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="loadPage('students')">
+                        <div class="stat-header">
+                            <div class="stat-icon">👨‍🎓</div>
+                        </div>
+                        <div class="stat-value">${students.length}</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                    <div class="stat-card" onclick="loadPage('courses')">
+                        <div class="stat-header">
+                            <div class="stat-icon">📚</div>
+                        </div>
+                        <div class="stat-value">${courses.length}</div>
+                        <div class="stat-label">Active Courses</div>
+                    </div>
+                    <div class="stat-card" onclick="loadPage('live')">
+                        <div class="stat-header">
+                            <div class="stat-icon">👤</div>
+                        </div>
+                        <div class="stat-value">${enrolledCount}</div>
+                        <div class="stat-label">Faces Enrolled</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">⚡ Quick Actions</div>
+                    </div>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="showAddStudent()">➕ Add Student</button>
+                        <button class="btn btn-primary" onclick="showAddCourse()">📚 Add Course</button>
+                        <button class="btn btn-success" onclick="loadPage('live')">🎥 Live Recognition</button>
+                        <button class="btn btn-warning" onclick="loadPage('reports')">📊 Reports</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========== STUDENTS PAGE ==========
+        async function loadStudentsPage() {
+            document.getElementById('pageTitle').innerText = 'Students';
+            await loadStudents();
+            
+            document.getElementById('content').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">👥 Students (${students.length})</div>
+                        <button class="btn btn-primary" onclick="showAddStudent()">+ Add Student</button>
+                    </div>
+                    <div class="items-grid">
+                        ${students.length === 0 ? '<div class="empty-state"><div class="empty-state-icon">👨‍🎓</div><p>No students yet. Click "Add Student" to get started!</p></div>' : 
+                            students.map(s => `
+                                <div class="item-card">
+                                    <div class="item-name">${s.firstName} ${s.lastName}</div>
+                                    <div class="item-details">📝 ${s.matricNumber}</div>
+                                    <div class="item-details">📧 ${s.email}</div>
+                                    <div class="item-details">🏛️ ${s.department} • Level ${s.level}</div>
+                                    <div class="face-status ${s.isEnrolled ? 'face-enrolled' : 'face-not-enrolled'}">
+                                        ${s.isEnrolled ? '✅ Face Enrolled' : '⚠️ No Face Data'}
+                                    </div>
+                                    <div class="item-actions">
+                                        <button class="btn btn-primary" onclick="openEnrollModal('${s._id}', '${s.firstName} ${s.lastName}')">📷 Enroll Face</button>
+                                        <button class="btn btn-danger" onclick="deleteStudent('${s._id}')">Delete</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========== FACE ENROLLMENT ==========
+        async function openEnrollModal(studentId, studentName) {
+            await loadFaceModels();
+            currentEnrollStudent = { id: studentId, name: studentName };
+            samples = [];
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.id = 'enrollModal';
+            modal.innerHTML = `
+                <div class="modal">
+                    <h3>📷 Enroll Face: ${studentName}</h3>
+                    <p style="font-size:13px; color:#94a3b8;">Look at camera. Capture 5 different angles.</p>
+                    <div class="enroll-camera">
+                        <video id="enrollVideo" autoplay muted playsinline style="width:100%; border-radius:16px;"></video>
+                    </div>
+                    <div class="sample-count" id="sampleCount">📸 Captured: 0/5</div>
+                    <div class="preview-samples" id="previewSamples"></div>
+                    <div class="camera-controls">
+                        <button class="btn btn-primary" id="captureBtn" onclick="captureFaceSample()">📸 Capture</button>
+                        <button class="btn btn-success" id="saveBtn" style="display:none;" onclick="saveFaceEnrollment()">💾 Save Face</button>
+                        <button class="btn btn-outline" onclick="closeEnrollModal()">Cancel</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            try {
+                enrollStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const video = document.getElementById('enrollVideo');
+                video.srcObject = enrollStream;
+                await video.play();
+            } catch(e) {
+                showToast('Camera access denied', true);
+            }
+        }
+
+        async function captureFaceSample() {
+            if (samples.length >= 5) {
+                showToast('Already captured 5 samples! Click Save.', true);
+                return;
+            }
+            
+            const video = document.getElementById('enrollVideo');
+            const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options())
+                .withFaceLandmarks()
+                .withFaceDescriptor();
+            
+            if (detection && detection.descriptor) {
+                samples.push(Array.from(detection.descriptor));
+                document.getElementById('sampleCount').innerHTML = `📸 Captured: ${samples.length}/5`;
+                
+                const preview = document.createElement('div');
+                preview.className = 'sample-preview';
+                preview.innerText = `${samples.length}`;
+                document.getElementById('previewSamples').appendChild(preview);
+                
+                if (samples.length === 5) {
+                    document.getElementById('captureBtn').style.display = 'none';
+                    document.getElementById('saveBtn').style.display = 'inline-block';
+                    showToast('5 samples captured! Ready to save.');
+                } else {
+                    showToast(`Sample ${samples.length} captured. ${5 - samples.length} more.`);
+                }
+            } else {
+                showToast('No face detected. Please look at camera.', true);
+            }
+        }
+
+        async function saveFaceEnrollment() {
+            if (samples.length < 5) {
+                showToast('Please capture 5 face samples first', true);
+                return;
+            }
+            
+            const avgDescriptor = samples[0].map((_, i) => 
+                samples.reduce((sum, sample) => sum + sample[i], 0) / samples.length
+            );
+            
+            try {
+                const formData = new FormData();
+                formData.append('descriptor', JSON.stringify(avgDescriptor));
+                
+                await fetch(`/api/students/${currentEnrollStudent.id}/face`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                
+                if (enrollStream) enrollStream.getTracks().forEach(t => t.stop());
+                closeEnrollModal();
+                showToast('Face enrolled successfully!');
+                await loadStudents();
+                loadStudentsPage();
+            } catch(e) {
+                showToast('Error: ' + e.message, true);
+            }
+        }
+
+        function closeEnrollModal() {
+            if (enrollStream) enrollStream.getTracks().forEach(t => t.stop());
+            document.getElementById('enrollModal')?.remove();
+        }
+
+        // ========== STUDENT CRUD ==========
+        function showAddStudent() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.innerHTML = `
+                <div class="modal">
+                    <h3>➕ Add New Student</h3>
+                    <input type="text" id="firstName" placeholder="First Name">
+                    <input type="text" id="lastName" placeholder="Last Name">
+                    <input type="text" id="matricNumber" placeholder="Matric Number">
+                    <input type="email" id="email" placeholder="Email">
+                    <input type="text" id="department" placeholder="Department" value="Computer Science">
+                    <select id="level">
+                        <option>100</option><option>200</option><option>300</option><option>400</option>
+                    </select>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" onclick="closeModal(this)">Cancel</button>
+                        <button class="btn btn-primary" onclick="saveStudent(this)">Save Student</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function saveStudent(btn) {
+            const modal = btn.closest('.modal-overlay');
+            const data = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                matricNumber: document.getElementById('matricNumber').value,
+                email: document.getElementById('email').value,
+                department: document.getElementById('department').value,
+                level: document.getElementById('level').value,
+                isEnrolled: false
+            };
+            
+            if (!data.firstName || !data.lastName || !data.matricNumber || !data.email) {
+                showToast('Please fill all fields', true);
+                return;
+            }
+            
+            try {
+                await apiCall('/api/students', { method: 'POST', body: JSON.stringify(data) });
+                modal.remove();
+                showToast('Student added! Now enroll their face.');
+                await loadStudents();
+                loadStudentsPage();
+            } catch(e) {
+                showToast(e.message, true);
+            }
+        }
+
+        async function deleteStudent(id) {
+            if (!confirm('Delete this student?')) return;
+            try {
+                await apiCall(`/api/students/${id}`, { method: 'DELETE' });
+                showToast('Student deleted');
+                await loadStudents();
+                loadStudentsPage();
+            } catch(e) {
+                showToast(e.message, true);
+            }
+        }
+
+        // ========== COURSES ==========
+        async function loadCoursesPage() {
+            document.getElementById('pageTitle').innerText = 'Courses';
+            await loadCourses();
+            
+            document.getElementById('content').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📚 Courses (${courses.length})</div>
+                        <button class="btn btn-primary" onclick="showAddCourse()">+ Add Course</button>
+                    </div>
+                    <div class="items-grid">
+                        ${courses.length === 0 ? '<div class="empty-state"><div class="empty-state-icon">📖</div><p>No courses yet. Click "Add Course" to get started!</p></div>' :
+                            courses.map(c => `
+                                <div class="item-card">
+                                    <div class="item-name">${c.code}</div>
+                                    <div class="item-details">📖 ${c.title}</div>
+                                    <div class="item-details">🏛️ ${c.department} • Level ${c.level}</div>
+                                </div>
+                            `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function showAddCourse() {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.innerHTML = `
+                <div class="modal">
+                    <h3>📚 Add New Course</h3>
+                    <input type="text" id="code" placeholder="Course Code (e.g., CSC101)">
+                    <input type="text" id="title" placeholder="Course Title">
+                    <input type="text" id="department" placeholder="Department" value="Computer Science">
+                    <select id="level">
+                        <option>100</option><option>200</option><option>300</option><option>400</option>
+                    </select>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" onclick="closeModal(this)">Cancel</button>
+                        <button class="btn btn-primary" onclick="saveCourse(this)">Save Course</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        async function saveCourse(btn) {
+            const modal = btn.closest('.modal-overlay');
+            const data = {
+                code: document.getElementById('code').value,
+                title: document.getElementById('title').value,
+                department: document.getElementById('department').value,
+                level: document.getElementById('level').value
+            };
+            
+            if (!data.code || !data.title) {
+                showToast('Please fill all fields', true);
+                return;
+            }
+            
+            try {
+                await apiCall('/api/courses', { method: 'POST', body: JSON.stringify(data) });
+                modal.remove();
+                showToast('Course added!');
+                await loadCourses();
+                loadCoursesPage();
+            } catch(e) {
+                showToast(e.message, true);
+            }
+        }
+
+        // ========== LIVE RECOGNITION ==========
+        async function loadLivePage() {
+            document.getElementById('pageTitle').innerText = 'Live Recognition';
+            await loadStudents();
+            await loadCourses();
+            await loadFaceModels();
+            
+            document.getElementById('content').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🎥 Live Face Recognition</div>
+                    </div>
+                    <div class="camera-container">
+                        <video id="liveVideo" autoplay muted playsinline style="width:100%; border-radius:16px;"></video>
+                        <canvas id="overlayCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;"></canvas>
+                    </div>
+                    <div class="camera-controls">
+                        <select id="courseSelect" style="flex:1; padding:12px; border-radius:12px; background:rgba(18,25,62,0.8); border:1px solid var(--border); color:white;">
+                            <option value="">Select Course</option>
+                            ${courses.map(c => `<option value="${c._id}">${c.code} - ${c.title}</option>`).join('')}
+                        </select>
+                        <button class="btn btn-primary" id="startBtn" onclick="startRecognition()">▶ Start</button>
+                        <button class="btn btn-danger" id="stopBtn" onclick="stopRecognition()" style="display:none;">⏹ Stop</button>
+                    </div>
+                    <div class="slider-container">
+                        <label>Confidence: <span id="thresholdVal">60</span>%</label>
+                        <input type="range" id="thresholdSlider" min="40" max="90" value="60" oninput="document.getElementById('thresholdVal').innerText=this.value">
+                    </div>
+                    <div class="recognition-log" id="recogLog">
+                        <div style="color:#94a3b8; text-align:center;">Select course and start camera</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function startRecognition() {
+            const courseId = document.getElementById('courseSelect')?.value;
+            if (!courseId) {
+                showToast('Select a course first', true);
+                return;
+            }
+            
+            const faceData = await apiCall('/api/students/face-descriptors');
+            const labeledDescriptors = faceData.data
+                .filter(s => s.faceDescriptor?.length === 128)
+                .map(s => new faceapi.LabeledFaceDescriptors(s._id, [new Float32Array(s.faceDescriptor)]));
+            
+            if (labeledDescriptors.length === 0) {
+                showToast('No enrolled faces. Enroll faces first.', true);
+                return;
+            }
+            
+            faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, parseFloat(document.getElementById('thresholdSlider')?.value || 60) / 100);
+            
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+                const video = document.getElementById('liveVideo');
+                video.srcObject = videoStream;
+                await video.play();
+                
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('stopBtn').style.display = 'inline-block';
+                recognitionActive = true;
+                runRecognition();
+            } catch(e) {
+                showToast('Camera error', true);
+            }
+        }
+
+        async function runRecognition() {
+            const video = document.getElementById('liveVideo');
+            const canvas = document.getElementById('overlayCanvas');
+            const courseId = document.getElementById('courseSelect')?.value;
+            const threshold = parseFloat(document.getElementById('thresholdSlider')?.value || 60) / 100;
+            
+            if (!recognitionActive || !video?.videoWidth) {
+                requestAnimationFrame(runRecognition);
+                return;
+            }
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            try {
+                const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options())
+                    .withFaceLandmarks()
+                    .withFaceDescriptor();
+                
+                if (detection?.descriptor) {
+                    const match = faceMatcher.findBestMatch(detection.descriptor);
+                    const confidence = Math.round((1 - match.distance) * 100);
+                    const box = detection.detection.box;
+                    
+                    ctx.strokeStyle = match.label !== 'unknown' ? '#22c55e' : '#ef4444';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(box.x, box.y, box.width, box.height);
+                    
+                    ctx.fillStyle = match.label !== 'unknown' ? '#22c55e' : '#ef4444';
+                    ctx.fillRect(box.x, box.y - 25, box.width, 25);
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '14px Arial';
+                    
+                    if (match.label !== 'unknown' && confidence >= threshold * 100) {
+                        const student = students.find(s => s._id === match.label);
+                        const name = student ? `${student.firstName} ${student.lastName}` : match.label;
+                        ctx.fillText(`${name} (${confidence}%)`, box.x + 5, box.y - 8);
+                        
+                        const logDiv = document.getElementById('recogLog');
+                        const time = new Date().toLocaleTimeString();
+                        logDiv.innerHTML = `<div class="log-entry" style="background:#22c55e20;">🎉 ${time} - ${name} recognized (${confidence}%) - Marked Present!</div>` + logDiv.innerHTML;
+                        if (logDiv.children.length > 10) logDiv.removeChild(logDiv.lastChild);
+                        
+                        try {
+                            await apiCall('/api/attendance/mark', {
+                                method: 'POST',
+                                body: JSON.stringify({ studentId: match.label, courseId, confidence })
+                            });
+                        } catch(e) {}
+                    } else {
+                        ctx.fillText(`Unknown (${confidence}%)`, box.x + 5, box.y - 8);
+                    }
+                }
+            } catch(e) {}
+            
+            if (recognitionActive) requestAnimationFrame(runRecognition);
+        }
+
+        function stopRecognition() {
+            recognitionActive = false;
+            if (videoStream) {
+                videoStream.getTracks().forEach(t => t.stop());
+                videoStream = null;
+            }
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('stopBtn').style.display = 'none';
+            showToast('Camera stopped');
+        }
+
+        // ========== ATTENDANCE ==========
+        async function loadAttendancePage() {
+            document.getElementById('pageTitle').innerText = 'Attendance';
+            document.getElementById('content').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📋 Attendance Records</div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Date</th><th>Student</th><th>Course</th><th>Status</th><th>Time</th><th>Confidence</th></tr></thead>
+                            <tbody><tr><td colspan="6" class="empty-state">Use Live Recognition to mark attendance</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========== REPORTS ==========
+        async function loadReportsPage() {
+            document.getElementById('pageTitle').innerText = 'Reports';
+            await loadStudents();
+            await loadCourses();
+            
+            const enrolled = students.filter(s => s.isEnrolled).length;
+            
+            document.getElementById('content').innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-value">${students.length}</div><div class="stat-label">Total Students</div></div>
+                    <div class="stat-card"><div class="stat-value">${enrolled}</div><div class="stat-label">Faces Enrolled</div></div>
+                    <div class="stat-card"><div class="stat-value">${courses.length}</div><div class="stat-label">Courses</div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-title">📊 Student Enrollment Summary</div></div>
+                    <div class="table-container">
+                        <table><thead><tr><th>Student</th><th>Matric No</th><th>Department</th><th>Face Status</th></tr></thead>
+                        <tbody>
+                            ${students.map(s => `
+                                <tr><td>${s.firstName} ${s.lastName}</td><td>${s.matricNumber}</td><td>${s.department}</td><td><span class="face-status ${s.isEnrolled ? 'face-enrolled' : 'face-not-enrolled'}">${s.isEnrolled ? '✅ Enrolled' : '❌ Not Enrolled'}</span></td></tr>
+                            `).join('')}
+                        </tbody></table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========== SETTINGS ==========
+        function loadSettingsPage() {
+            document.getElementById('pageTitle').innerText = 'Settings';
+            document.getElementById('content').innerHTML = `
+                <div class="card">
+                    <div class="card-header"><div class="card-title">⚙️ System Settings</div></div>
+                    <div><h3>Face Recognition</h3><p>Threshold adjustable in Live Recognition page</p></div>
+                    <div><h3>Attendance Rules</h3><p>Late threshold: 10 minutes (configurable in .env)</p></div>
+                    <div><h3>System Info</h3><p>Version 2.0 | MongoDB | Node.js | face-api.js</p></div>
+                </div>
+            `;
+        }
+
+        // ========== UTILITIES ==========
+        function closeModal(element) {
+            element.closest('.modal-overlay')?.remove();
+        }
+
+        function loadPage(page) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (event?.target) {
+                event.target.closest('.nav-item')?.classList.add('active');
+            }
+            
+            if (page === 'dashboard') loadDashboard();
+            else if (page === 'students') loadStudentsPage();
+            else if (page === 'courses') loadCoursesPage();
+            else if (page === 'attendance') loadAttendancePage();
+            else if (page === 'live') loadLivePage();
+            else if (page === 'reports') loadReportsPage();
+            else if (page === 'settings') loadSettingsPage();
+            
+            // Close mobile menu after navigation
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar')?.classList.remove('mobile-open');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+
+        // Make functions global
+        window.loadPage = loadPage;
+        window.showAddStudent = showAddStudent;
+        window.saveStudent = saveStudent;
+        window.deleteStudent = deleteStudent;
+        window.showAddCourse = showAddCourse;
+        window.saveCourse = saveCourse;
+        window.closeModal = closeModal;
+        window.openEnrollModal = openEnrollModal;
+        window.captureFaceSample = captureFaceSample;
+        window.saveFaceEnrollment = saveFaceEnrollment;
+        window.closeEnrollModal = closeEnrollModal;
+        window.startRecognition = startRecognition;
+        window.stopRecognition = stopRecognition;
+        window.toggleMobileMenu = toggleMobileMenu;
+        window.closeMobileMenuOnClick = closeMobileMenuOnClick;
+        window.logout = logout;
+
+        // Initialize
+        loadUser();
+        loadDashboard();
+    </script>
+</body>
+</html>
